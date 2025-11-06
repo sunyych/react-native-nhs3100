@@ -6,13 +6,13 @@ import { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   FlatList,
   TouchableOpacity,
 } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { createNhs3100 } from 'react-native-nhs3100';
+import { styles, colors } from '../styles';
 
 export default function DataScreen() {
   const [nhs3100] = useState(() => createNhs3100());
@@ -120,16 +120,16 @@ export default function DataScreen() {
                 data={chartData}
                 width={300}
                 height={220}
-                color="#007AFF"
+                color={colors.primary}
                 thickness={2}
                 hideRules
-                yAxisColor="#E0E0E0"
-                xAxisColor="#E0E0E0"
+                yAxisColor={colors.border}
+                xAxisColor={colors.border}
                 yAxisTextStyle={styles.yAxisText}
                 curved
                 areaChart
-                startFillColor="rgba(0, 122, 255, 0.3)"
-                endFillColor="rgba(0, 122, 255, 0.1)"
+                startFillColor={`${colors.primary}4D`}
+                endFillColor={`${colors.primary}1A`}
               />
             ) : (
               <Text style={styles.emptyText}>No data available</Text>
@@ -164,105 +164,3 @@ export default function DataScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F5F5',
-  },
-  tabBar: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
-  },
-  tab: {
-    flex: 1,
-    padding: 16,
-    alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  tabActive: {
-    borderBottomColor: '#007AFF',
-  },
-  tabText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  tabTextActive: {
-    color: '#007AFF',
-    fontWeight: '600',
-  },
-  content: {
-    flex: 1,
-  },
-  chartContainer: {
-    padding: 16,
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  list: {
-    flex: 1,
-  },
-  dataRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 16,
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 16,
-    marginTop: 8,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  dataIndex: {
-    fontSize: 16,
-    color: '#666',
-  },
-  dataValue: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
-  },
-  eventRow: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 16,
-    marginTop: 8,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  eventTime: {
-    fontSize: 12,
-    color: '#999',
-    marginBottom: 4,
-  },
-  eventDescription: {
-    fontSize: 16,
-    color: '#333',
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: '#999',
-    marginTop: 32,
-    fontSize: 16,
-  },
-  yAxisText: {
-    color: '#999',
-  },
-});

@@ -3,16 +3,10 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { DatabaseService } from '../services/DatabaseService';
 import type { TagData } from '../services/DatabaseService';
+import { styles } from '../styles';
 
 export default function HistoryScreen() {
   const [databaseService] = useState(() => new DatabaseService());
@@ -91,61 +85,3 @@ export default function HistoryScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F5F5',
-  },
-  item: {
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    padding: 16,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  itemHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  itemTagId: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-  },
-  itemTime: {
-    fontSize: 12,
-    color: '#999',
-  },
-  itemStatus: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
-  },
-  itemData: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 32,
-  },
-  emptyText: {
-    fontSize: 18,
-    color: '#999',
-    marginBottom: 8,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: '#999',
-    textAlign: 'center',
-  },
-});

@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Alert,
@@ -14,6 +13,7 @@ import {
 } from 'react-native';
 import { createNhs3100 } from 'react-native-nhs3100';
 import { DatabaseService } from '../services/DatabaseService';
+import { styles, colors } from '../styles';
 
 export default function MainScreen() {
   const [nhs3100] = useState(() => createNhs3100());
@@ -41,12 +41,14 @@ export default function MainScreen() {
         const status = nhs3100.readerStatus;
         setNfcStatus(status.reader);
 
-        // Start watching for tag connection
-        watchForTag();
+        // Only start watching for tags if NFC is available
+        if (status.reader === 'Available') {
+          // Start watching for tag connection
+          watchForTag();
+        }
       } catch (error) {
-        console.error('Failed to initialize NFC:', error);
         if (isMounted) {
-          Alert.alert('Error', 'Failed to initialize NFC');
+          setNfcStatus('NotAvailable');
         }
       }
     };
@@ -221,7 +223,7 @@ export default function MainScreen() {
 
       {isLoading && (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#007AFF" />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Reading tag data...</Text>
         </View>
       )}
@@ -285,96 +287,3 @@ export default function MainScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F5F5',
-  },
-  section: {
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    padding: 16,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 12,
-    color: '#333',
-  },
-  statusRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-  },
-  label: {
-    fontSize: 16,
-    color: '#666',
-  },
-  value: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
-  },
-  available: {
-    color: '#34C759',
-  },
-  unavailable: {
-    color: '#FF3B30',
-  },
-  progressBar: {
-    height: 8,
-    backgroundColor: '#E0E0E0',
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginTop: 8,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: '#007AFF',
-  },
-  progressText: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    margin: 16,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  buttonDisabled: {
-    backgroundColor: '#C0C0C0',
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  instruction: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    padding: 16,
-  },
-  loadingContainer: {
-    alignItems: 'center',
-    padding: 20,
-  },
-  loadingText: {
-    marginTop: 10,
-    fontSize: 14,
-    color: '#666',
-  },
-});

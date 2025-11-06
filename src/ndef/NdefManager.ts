@@ -44,12 +44,14 @@ export class NdefManager {
     this.onTagReaderStatusChanged = onTagReaderStatusChanged || null;
 
     try {
-      await NfcManager.start();
-      this.isInitialized = true;
-
-      // Check if NFC is available
-      const isSupported = await NfcManager.isSupported();
-      if (!isSupported) {
+      // Start NFC manager first - this is required before checking support/enabled status
+      // On Android, start() initializes the native module and may need to be called first
+      try {
+        await NfcManager.start();
+        this.isInitialized = true;
+      } catch (startError) {
+        console.warn('NfcManager.start() failed:', startError);
+        this.isInitialized = false;
         this.notifyTagReaderStatus({
           reader: 'NotAvailable',
           isWriteSupported: false,
@@ -58,11 +60,42 @@ export class NdefManager {
         return;
       }
 
-      const isEnabled = await NfcManager.isEnabled();
+      // After start(), check if NFC is supported
+      // On Android, isSupported() may return false if NFC adapter is null
+      // So we'll also check isEnabled() to get a better status
+      let isSupported = false;
+      try {
+        isSupported = await NfcManager.isSupported();
+      } catch (e) {
+        // Continue anyway, as we can still check isEnabled
+      }
+
+      // Check if NFC is enabled - this is more reliable on Android
+      let isEnabled = false;
+      try {
+        isEnabled = await NfcManager.isEnabled();
+      } catch (e) {
+        // If both checks fail, assume not available
+        if (!isSupported) {
+          this.isInitialized = false;
+          this.notifyTagReaderStatus({
+            reader: 'NotAvailable',
+            isWriteSupported: false,
+            isAutoReadSupported: false,
+          });
+          return;
+        }
+      }
+
+      // Determine final status
+      // On Android, prioritize isEnabled over isSupported
+      // If isEnabled is true, NFC is available (even if isSupported is false)
+      const finalStatus = isEnabled ? 'Available' : 'NotAvailable';
+
       this.notifyTagReaderStatus({
-        reader: isEnabled ? 'Available' : 'NotAvailable',
-        isWriteSupported: true,
-        isAutoReadSupported: true,
+        reader: finalStatus,
+        isWriteSupported: isSupported || isEnabled, // If either is true, assume write support
+        isAutoReadSupported: isSupported || isEnabled,
       });
 
       // Set up tag discovery for Android
@@ -71,12 +104,14 @@ export class NdefManager {
       }
     } catch (error) {
       console.error('Failed to initialize NFC:', error);
+      this.isInitialized = false;
       this.notifyTagReaderStatus({
         reader: 'NotAvailable',
         isWriteSupported: false,
         isAutoReadSupported: false,
       });
-      throw error;
+      // Don't throw error, just log it - allow app to continue running
+      // The app can still work, just without NFC functionality
     }
   }
 
@@ -125,7 +160,6 @@ export class NdefManager {
       // The actual tag discovery happens when user taps a tag
     } catch (error) {
       // NFC might not be available or tag not detected yet
-      console.log('NFC setup error:', error);
     }
   }
 

@@ -6,13 +6,13 @@ import { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TextInput,
   TouchableOpacity,
   Alert,
 } from 'react-native';
 import { createNhs3100 } from 'react-native-nhs3100';
+import { styles } from '../styles';
 
 export default function ConfigScreen() {
   const [nhs3100] = useState(() => createNhs3100());
@@ -74,7 +74,7 @@ export default function ConfigScreen() {
         <Text style={styles.sectionTitle}>Measurement Configuration</Text>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Interval (seconds)</Text>
+          <Text style={styles.inputLabel}>Interval (seconds)</Text>
           <TextInput
             style={styles.input}
             value={interval}
@@ -85,7 +85,7 @@ export default function ConfigScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Startup Delay (seconds)</Text>
+          <Text style={styles.inputLabel}>Startup Delay (seconds)</Text>
           <TextInput
             style={styles.input}
             value={startupDelay}
@@ -96,7 +96,7 @@ export default function ConfigScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Duration (seconds)</Text>
+          <Text style={styles.inputLabel}>Duration (seconds)</Text>
           <TextInput
             style={styles.input}
             value={duration}
@@ -111,7 +111,7 @@ export default function ConfigScreen() {
         <Text style={styles.sectionTitle}>Temperature Range</Text>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Minimum Temperature (°C)</Text>
+          <Text style={styles.inputLabel}>Minimum Temperature (°C)</Text>
           <TextInput
             style={styles.input}
             value={tempMin}
@@ -122,7 +122,7 @@ export default function ConfigScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Maximum Temperature (°C)</Text>
+          <Text style={styles.inputLabel}>Maximum Temperature (°C)</Text>
           <TextInput
             style={styles.input}
             value={tempMax}
@@ -145,59 +145,3 @@ export default function ConfigScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F5F5',
-  },
-  section: {
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    padding: 16,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    color: '#333',
-  },
-  inputGroup: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 8,
-    color: '#666',
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#FFFFFF',
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    margin: 16,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  buttonDisabled: {
-    backgroundColor: '#C0C0C0',
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
