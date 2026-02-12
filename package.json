@@ -33,6 +33,8 @@
   ],
   "scripts": {
     "example": "yarn workspace react-native-nhs3100-example",
+    "run-ios": "yarn install && yarn prepare && (cd example && bundle install) && (cd example/ios && bundle exec pod install) && yarn example ios",
+    "run-android": "yarn install && yarn prepare && yarn example android",
     "test": "jest",
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",

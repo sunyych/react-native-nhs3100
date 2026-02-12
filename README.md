@@ -557,6 +557,37 @@ Responses are automatically parsed by `ResponseHandler` and update the correspon
 
 ## Architecture
 
+### Data Flow Overview
+
+From app init through tag discovery to data read and save:
+
+```mermaid
+sequenceDiagram
+  participant App
+  participant Nhs3100
+  participant Lib
+  participant NdefManager
+  participant NFC as NFC Tag
+
+  App->>Nhs3100: init()
+  Nhs3100->>Lib: initAsync()
+  Lib->>NdefManager: initTagReader(), setOnTagConnected
+
+  Note over App,NFC: User taps tag
+  NFC->>NdefManager: DiscoverTag (event)
+  NdefManager->>Lib: handleTagConnected(tag)
+  Lib->>Lib: parse NDEF, detect NHS (GETNFCUID), ResponseHandler
+  Lib->>Lib: getConfigAsync(), getDataAsync()
+  Lib->>NdefManager: writeRead() per command
+  NdefManager->>NFC: write/read NDEF
+  NFC->>NdefManager: response
+  NdefManager->>Lib: rdNdefRecords
+  Lib->>Nhs3100: onTagConnected, onDataProcess
+  App->>App: saveTagData (DatabaseService)
+```
+
+### Directory Structure
+
 The library is organized into several layers:
 
 ```

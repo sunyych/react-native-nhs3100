@@ -1,7 +1,9 @@
 /**
  * Response Handler for parsing NDEF responses
  * Based on C# ResponseHandler.cs
+ * Uses bitwise & for protocol status/event flag checks.
  */
+/* eslint-disable no-bitwise */
 
 import { TypeNameFormat } from '../ndef/NdefRecord';
 import type { NdefRecord } from '../ndef/NdefRecord';
@@ -127,32 +129,26 @@ export class ResponseHandler {
 
     // Determine measurement status
     let measurement: Measurement = Measurement.Unknown;
-    // eslint-disable-next-line no-bitwise
+
     if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_STOPPED) {
       measurement = Measurement.Stopped;
-      // eslint-disable-next-line no-bitwise
     } else if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_LOGGING) {
       measurement = Measurement.Logging;
-      // eslint-disable-next-line no-bitwise
     } else if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_STARTING) {
       measurement = Measurement.Starting;
-      // eslint-disable-next-line no-bitwise
     } else if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_CONFIGURED) {
       measurement = Measurement.Configured;
-      // eslint-disable-next-line no-bitwise
     } else if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_PRISTINE) {
       measurement = Measurement.NotConfigured;
     }
 
     // Determine failure status
     let failure: Failure = Failure.NoFailure;
-    // eslint-disable-next-line no-bitwise
+
     if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_BOD) {
       failure = Failure.Bod;
-      // eslint-disable-next-line no-bitwise
     } else if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_EXPIRED) {
       failure = Failure.Expired;
-      // eslint-disable-next-line no-bitwise
     } else if (r.status & types.APP_MSG_EVENT.APP_MSG_EVENT_FULL) {
       failure = Failure.Full;
     }
@@ -248,32 +244,31 @@ export class ResponseHandler {
       description: string;
     }> = [];
 
-    let offset = 6; // Size of fixed part
+    let offset = 9; // Fixed part: index(2) + eventMask(4) + info(1) + count(2)
     for (let i = 0; i < r.count; i++) {
       const event: any = {};
-      // eslint-disable-next-line no-bitwise
+
       if (r.info & types.EVENT_INFO.EVENT_INFO_INDEX) {
         this.lastEventIndex = bytesToNumber(payload, offset, 2, false);
         offset += 2;
       }
-      // eslint-disable-next-line no-bitwise
+
       if (r.info & types.EVENT_INFO.EVENT_INFO_TIMESTAMP) {
         event.timestamp = unixTimestampToDate(
           bytesToNumber(payload, offset, 4, false)
         );
         offset += 4;
       }
-      // eslint-disable-next-line no-bitwise
+
       if (r.info & types.EVENT_INFO.EVENT_INFO_ENUM) {
         const eventEnum = payload[offset];
         offset += 1;
         if (eventEnum !== undefined) {
-          // eslint-disable-next-line no-bitwise
           event.id = this.mapEventEnumToId(1 << eventEnum);
         }
         event.description = getEventDescription(event.id);
       }
-      // eslint-disable-next-line no-bitwise
+
       if (r.info & types.EVENT_INFO.EVENT_INFO_DATA) {
         // Handle data field if needed
         offset += 4;

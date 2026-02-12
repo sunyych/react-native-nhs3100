@@ -106,11 +106,12 @@ export default function MainScreen() {
         const version = nhs3100.version.version;
         setFwVersion(version.fwVersion);
 
-        // Save to database
+        // Save to database (use nhs3100.tag.tagId to avoid stale state from closure)
         try {
+          const currentTagId = nhs3100.tag.tagId;
           await databaseService.saveTagData({
-            id: `${Date.now()}-${tagId}`,
-            tagId: tagId,
+            id: `${Date.now()}-${currentTagId}`,
+            tagId: currentTagId,
             timestamp: Date.now(),
             measurementConfig: nhs3100.measurementConfig.config,
             measurementStatus: nhs3100.measurementStatus.status,

@@ -1,7 +1,9 @@
 /**
  * Command Handler for sending commands to NHS3100
  * Based on C# CommandHandler.cs
+ * Uses bitwise | for protocol event masks.
  */
+/* eslint-disable no-bitwise */
 
 import { NdefManager, Status as NdefStatus } from '../ndef/NdefManager';
 import { createMimeRecord } from '../ndef/NdefRecord';
